@@ -12,7 +12,7 @@ clap = { workspace = true }
 winnow = { workspace = true }
 
 [dev-dependencies]
-divan = { workspace = true }
+criterion = { workspace = true }
 # rstest = { workspace = true }
 
 [[bench]]

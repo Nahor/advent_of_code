@@ -10,7 +10,7 @@ rust-version = "1.88"
 annotate-snippets = "0.12.18"
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
-divan = "0.1.21" # unmaintained currently, switch to criterion
+criterion = "0.8.2"
 # glam = "0.34.3"
 # itertools = "0.15.0"
 # ndarray ndarray-linearalg

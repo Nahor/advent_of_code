@@ -1,29 +1,32 @@
+use std::hint::black_box;
+
 use common::read_input_u8;
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use day01::*;
 
-fn main() {
-    // Run registered benchmarks.
-    divan::main();
+criterion_main!(benches);
+criterion_group!(benches, part1, part2);
+
+fn part1(c: &mut Criterion) {
+    let mut group = c.benchmark_group("day01/part1");
+    group.bench_with_input(
+        BenchmarkId::new("0_base", ""),
+        &read_input_u8!(None).unwrap(),
+        |bencher, (filename, content)| {
+            bencher.iter(|| part1::run(filename.clone(), black_box(&content)).unwrap())
+        },
+    );
+    group.finish();
 }
 
-mod part1_bench {
-    use super::*;
-
-    #[divan::bench(name = "0_base")]
-    fn base(bencher: divan::Bencher) {
-        bencher
-            .with_inputs(|| read_input_u8!(None).unwrap())
-            .bench_values(|(filename, content)| part1::run(filename, &content).unwrap());
-    }
-}
-
-mod part2_bench {
-    use super::*;
-
-    #[divan::bench(name = "0_base")]
-    fn base(bencher: divan::Bencher) {
-        bencher
-            .with_inputs(|| read_input_u8!(None).unwrap())
-            .bench_values(|(filename, content)| part2::run(filename, &content).unwrap());
-    }
+fn part2(c: &mut Criterion) {
+    let mut group = c.benchmark_group("day01/part2");
+    group.bench_with_input(
+        BenchmarkId::new("0_base", ""),
+        &read_input_u8!(None).unwrap(),
+        |bencher, (filename, content)| {
+            bencher.iter(|| part2::run(filename.clone(), black_box(&content)).unwrap())
+        },
+    );
+    group.finish();
 }
