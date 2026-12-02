@@ -13,7 +13,7 @@ winnow = { workspace = true }
 
 [dev-dependencies]
 divan = { workspace = true }
-# rstest = { workspace = true }
+rstest = { workspace = true }
 
 [[bench]]
 name = "bench"
