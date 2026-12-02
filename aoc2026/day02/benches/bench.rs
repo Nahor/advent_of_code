@@ -26,4 +26,14 @@ mod part2_bench {
             .with_inputs(|| read_input_u8!(None).unwrap())
             .bench_values(|(filename, content)| part2::run(filename, &content).unwrap());
     }
+
+    #[divan::bench(name = "1_processing")]
+    fn processing(bencher: divan::Bencher) {
+        bencher
+            .with_inputs(|| {
+                let (_, input) = read_input_u8!(None).unwrap();
+                parse::parse(None, &input).unwrap()
+            })
+            .bench_values(|waypoints| part2::process(&waypoints).unwrap());
+    }
 }

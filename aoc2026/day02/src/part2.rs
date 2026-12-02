@@ -1,13 +1,16 @@
 use anyhow::Result;
 
-use crate::parse::parse;
+use crate::{Waypoint, parse::parse};
 
 pub fn run(filename: Option<String>, content: &[u8]) -> Result<usize> {
     let waypoints = parse(filename, content)?;
+    process(&waypoints)
+}
 
+pub fn process(waypoints: &[Waypoint]) -> Result<usize> {
     let counts = &mut [0_usize; 6];
-    waypoints.into_iter().for_each(|w| {
-        counts[w as usize] += 1;
+    waypoints.iter().for_each(|w| {
+        counts[*w as usize] += 1;
     });
 
     let mut distance = counts[0] * 6;
