@@ -46,4 +46,11 @@ mod part2_bench {
             })
             .bench_values(|lines| part2::process(lines));
     }
+
+    #[divan::bench(name = "1_segment")]
+    fn segment(bencher: divan::Bencher) {
+        bencher
+            .with_inputs(|| read_input_u8!(None).unwrap())
+            .bench_values(|(filename, content)| part2_segment::run(filename, &content).unwrap());
+    }
 }

@@ -1,5 +1,5 @@
 use anyhow::Result;
-use common::position::{Grid, Position};
+use common::position::Grid;
 use itertools::Itertools;
 
 use crate::{Plot, parse::parse};

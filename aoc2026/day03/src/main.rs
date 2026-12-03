@@ -1,8 +1,8 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use common::read_input_u8;
-use std::path::PathBuf;
 use day03::*;
+use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
 struct Args {
@@ -19,6 +19,9 @@ enum Command {
 
     /// Part 2
     Part2 { file: Option<PathBuf> },
+
+    /// Part 2 Segment
+    Part2Segment { file: Option<PathBuf> },
 }
 
 fn main() -> Result<()> {
@@ -32,6 +35,10 @@ fn main() -> Result<()> {
         Some(Command::Part2 { file }) => {
             let (filename, content) = read_input_u8!(file)?;
             println!("Result: {}", part2::run(filename, &content)?)
+        }
+        Some(Command::Part2Segment { file }) => {
+            let (filename, content) = read_input_u8!(file)?;
+            println!("Result: {}", part2_segment::run(filename, &content)?)
         }
         None => {
             let (filename, content) = read_input_u8!(None)?;
