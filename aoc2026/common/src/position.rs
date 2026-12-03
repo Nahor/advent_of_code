@@ -30,6 +30,14 @@ where
     pub fn height(&self) -> usize {
         self.height
     }
+
+    pub fn width_isz(&self) -> isize {
+        self.width() as isize
+    }
+    pub fn height_isz(&self) -> isize {
+        self.height() as isize
+    }
+
     pub fn size(&self) -> usize {
         self.data.len()
     }
@@ -69,6 +77,13 @@ where
     pub unsafe fn get_idx_unchecked(&self, idx: usize) -> T {
         unsafe { *self.data.get_unchecked(idx) }
     }
+
+    /// # Safety
+    ///
+    /// `idx` must be in [0..`size()`] range
+    pub unsafe fn get_idx_unchecked_isz(&self, idx: isize) -> T {
+        unsafe { *self.data.get_unchecked(idx as usize) }
+    }
 }
 
 impl<T> IntoIterator for Grid<T> {
@@ -100,6 +115,36 @@ where
     }
 }
 
+impl<T> winnow::stream::Accumulate<Vec<T>> for Grid<T>
+where
+    T: Copy,
+{
+    fn initial(capacity: Option<usize>) -> Self {
+        Grid::new(vec![], 0, capacity.unwrap_or(0))
+    }
+
+    fn accumulate(&mut self, acc: Vec<T>) {
+        if self.data.is_empty() && self.height != 0 {
+            self.data.reserve(self.height * acc.len());
+            self.height = 0;
+        }
+        if self.width == 0 {
+            self.width = acc.len();
+        } else {
+            assert_eq!(
+                self.width,
+                acc.len(),
+                "got width {}, expected {}, on line {}",
+                acc.len(),
+                self.width,
+                self.height() + 1 // +1 so the first line is 1, to match line numbering in editors
+            );
+        }
+        self.data.extend(acc);
+        self.height += 1;
+    }
+}
+
 #[derive(Default, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Position {
     pub x: usize,
@@ -114,7 +159,6 @@ impl Position {
         if self.x >= width || self.y == usize::MAX {
             usize::MAX
         } else {
-            println!("{}*{}+{}", self.y, width, self.x);
             self.y * width + self.x
         }
     }

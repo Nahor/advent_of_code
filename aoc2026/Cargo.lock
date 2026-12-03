@@ -142,6 +142,7 @@ name = "common"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "winnow",
 ]
 
 [[package]]
@@ -172,6 +173,20 @@ dependencies = [
  "clap",
  "common",
  "divan",
+ "rstest",
+ "winnow",
+]
+
+[[package]]
+name = "day03"
+version = "0.1.0"
+dependencies = [
+ "annotate-snippets",
+ "anyhow",
+ "clap",
+ "common",
+ "divan",
+ "itertools",
  "rstest",
  "winnow",
 ]
