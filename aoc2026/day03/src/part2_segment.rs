@@ -1,3 +1,5 @@
+use std::iter::repeat;
+
 use anyhow::Result;
 use common::position::Grid;
 use common::position::Position;
@@ -12,18 +14,35 @@ pub fn run(filename: Option<String>, content: &[u8]) -> Result<usize> {
 }
 
 fn is_tree(grid: &Grid<Plot>, x: usize, y: usize) -> bool {
-    grid.get(Position { x, y })
-        .is_some_and(|plot| plot == Plot::Tree)
+    // SAFETY: caller must ensure x,y are within the grid bounds
+    unsafe { grid.get_idx_unchecked(Position { x, y }.to_index(grid.width())) == Plot::Tree }
 }
 
 pub fn process(grid: Grid<Plot>) -> usize {
-    (0..(grid.height() - 1))
-        .cartesian_product(0..(grid.width() - 1))
+    let grid_width = grid.width();
+    let grid_height = grid.height();
+    (0..(grid_height - 1))
+        .cartesian_product(0..(grid_width - 1))
         .filter(|(y, x)| is_tree(&grid, *x, *y))
         .flat_map(|(y0, x0)| {
             // we have the "top-left" point, get a "top-right"
-            (y0..grid.height())
-                .cartesian_product((x0 + 1)..grid.width())
+
+            // limit the range since we want:
+            //    x2 >= 0
+            // => x0 - dy >= 0
+            // => x0 - (y1 - y0) >= 0
+            // => x0 + y0 >= y1
+            let max_y1 = (x0 + y0).min(grid_height);
+            (y0..=max_y1)
+                .flat_map(move |y1| {
+                    // limit the range since we want:
+                    //    y3 < grid_height
+                    // => y1 + dx < grid_height
+                    // => y1 + (x1 - x0) < grid_height
+                    // => x1 < grid_height + x0 - y1
+                    let max_x1 = (grid_height + x0 - y1).min(grid_height);
+                    repeat(y1).zip((x0 + 1)..max_x1)
+                })
                 .filter(|(y, x)| is_tree(&grid, *x, *y))
                 .map(move |(y1, x1)| ((x0, y0), (x1, y1)))
         })
@@ -31,12 +50,6 @@ pub fn process(grid: Grid<Plot>) -> usize {
             // compute where the other two corners are
             let dx = x1 - x0;
             let dy = y1 - y0;
-
-            // check to avoid underflow of "x-dy"
-            // x1>dy since x1>x0 by construction
-            if *x0 < dy {
-                return false;
-            }
 
             let (x2, y2) = (x0 - dy, y0 + dx);
             let (x3, y3) = (x1 - dy, y1 + dx);
