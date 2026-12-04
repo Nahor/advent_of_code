@@ -4,21 +4,15 @@ use crate::parse::parse;
 
 pub fn run(filename: Option<String>, content: &[u8]) -> Result<u64> {
     let lines = parse(filename, content)?;
-    let result = process(lines)?;
-    Ok(result)
+    process(lines)
 }
 
 pub fn process(lines: Vec<(u64, u64, u64, u64)>) -> Result<u64> {
-    // `cfg(test)` so we don't fail when running `cargo test`, but still crash if we try to run the crate
-    if !cfg!(test) {
-        todo!();
-    } else {
-        let result = lines
-            .into_iter()
-            .map(|(t1, t2, s, _)| if (t1 + t2) == s { 1 } else { 0 })
-            .sum();
-        Ok(result)
-    }
+    let result = lines
+        .into_iter()
+        .map(|(t1, t2, s, _)| if (t1 + t2) == s { 1 } else { 0 })
+        .sum();
+    Ok(result)
 }
 
 #[cfg(test)]

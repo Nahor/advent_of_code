@@ -13,7 +13,7 @@ mod part1_bench {
     fn base(bencher: divan::Bencher) {
         bencher
             .with_inputs(|| read_input_u8!(None).unwrap())
-            .bench_values(|(filename, content)| part1::run(filename, &content).unwrap());
+            .bench_values(|(filename, content)| part1::run(filename, &content));
     }
 
     #[divan::bench(name = "0b_base_no_parsing")]
@@ -23,7 +23,7 @@ mod part1_bench {
                 let (_, input) = read_input_u8!(None).unwrap();
                 parse::parse(None, &input).unwrap()
             })
-            .bench_values(|lines| part1::process(lines).unwrap());
+            .bench_values(|lines| part1::process(lines));
     }
 }
 
@@ -35,7 +35,7 @@ mod part2_bench {
     fn base(bencher: divan::Bencher) {
         bencher
             .with_inputs(|| read_input_u8!(None).unwrap())
-            .bench_values(|(filename, content)| part2::run(filename, &content).unwrap());
+            .bench_values(|(filename, content)| part2::run(filename, &content));
     }
 
     #[divan::bench(name = "0b_base_no_parsing")]
@@ -46,6 +46,6 @@ mod part2_bench {
                 let (_, input) = read_input_u8!(None).unwrap();
                 parse::parse(None, &input).unwrap()
             })
-            .bench_values(|lines| part2::process(lines).unwrap());
+            .bench_values(|lines| part2::process(lines));
     }
 }
