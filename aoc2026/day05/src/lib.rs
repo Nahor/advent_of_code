@@ -7,7 +7,7 @@ pub mod part2;
 pub mod part2_single_map;
 pub mod part2_vecdeque;
 
-type IButton = usize;
+type IButton = u32;
 
 #[derive(Debug, Clone, Copy)]
 pub enum Button {
@@ -56,22 +56,31 @@ fn combine(value: IButton, button: Button) -> IButton {
 }
 
 fn replace(value: IButton, a: IButton, b: IButton) -> IButton {
-    let substitute = |digit| if digit == a { b } else { digit };
-    if value < 10 {
-        substitute(value)
-    } else {
-        let upper = value / 10;
-        let lower = value % 10;
-        replace(upper, a, b) * 10 + substitute(lower)
+    if value == 0 && a == 0 {
+        return b;
     }
+
+    let mut power = 1;
+    let mut remain = value;
+    let mut new_val = 0;
+    while remain > 0 {
+        let lower = remain % 10;
+        remain /= 10;
+        new_val += power * if lower == a { b } else { lower };
+        power *= 10;
+    }
+    new_val
 }
 
 fn dec2oct(value: IButton) -> IButton {
-    if value < 8 {
-        value
-    } else {
-        let upper = value / 8;
-        let lower = value % 8;
-        dec2oct(upper) * 10 + lower
+    let mut power = 1;
+    let mut remain = value;
+    let mut new_val = 0;
+    while remain > 0 {
+        let lower = remain % 8;
+        remain /= 8;
+        new_val += power * lower;
+        power *= 10;
     }
+    new_val
 }

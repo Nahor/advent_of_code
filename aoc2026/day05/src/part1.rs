@@ -17,21 +17,21 @@ pub fn process(buttons: Vec<Button>) -> IButton {
             .map(|button| (combine(0, button), button))
             .filter(|(val, _)| *val != 0)
             .map(|(val, button)| (val, button.to_string()))
-            .collect::<FxHashMap<_, _>>();
+            .collect::<rustc_hash::FxHashMap<_, _>>();
         let b2 = b1
             .iter()
             .cartesian_product(buttons.iter().copied())
             .map(|((val, seq), button)| (combine(*val, button), seq, button))
             .filter(|(val, _, _)| *val != 0 && !b1.contains_key(val))
             .map(|(val, seq, button)| (val, format!("{seq}{button}").to_string()))
-            .collect::<FxHashMap<_, _>>();
+            .collect::<rustc_hash::FxHashMap<_, _>>();
         let b3 = b2
             .iter()
             .cartesian_product(buttons.iter().copied())
             .map(|((val, seq), button)| (combine(*val, button), seq, button))
             .filter(|(val, _, _)| *val != 0 && !b1.contains_key(val) && !b2.contains_key(val))
             .map(|(val, seq, button)| (val, format!("{seq}{button}").to_string()))
-            .collect::<FxHashMap<_, _>>();
+            .collect::<rustc_hash::FxHashMap<_, _>>();
 
         // let b = b1
         //     .iter()
@@ -40,9 +40,9 @@ pub fn process(buttons: Vec<Button>) -> IButton {
         //     .collect::<std::collections::BTreeMap<_, _>>();
         // b.iter().for_each(|(val, seq)| eprintln!("   {val}: {seq}"));
 
-        b1.into_iter().map(|(val, _)| val).sum::<usize>()
-            + b2.into_iter().map(|(val, _)| val).sum::<usize>()
-            + b3.into_iter().map(|(val, _)| val).sum::<usize>()
+        b1.into_iter().map(|(val, _)| val).sum::<IButton>()
+            + b2.into_iter().map(|(val, _)| val).sum::<IButton>()
+            + b3.into_iter().map(|(val, _)| val).sum::<IButton>()
     */
 
     let b1 = buttons
