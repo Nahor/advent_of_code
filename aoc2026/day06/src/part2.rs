@@ -6,7 +6,6 @@ use crate::parse::parse;
 
 pub fn run(filename: Option<String>, content: &[u8]) -> Result<String> {
     let nodes = parse(filename, content)?;
-    // print(&nodes);
     process(nodes)
 }
 

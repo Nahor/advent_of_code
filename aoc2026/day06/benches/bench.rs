@@ -37,4 +37,12 @@ mod part2_bench {
             .with_inputs(|| read_input_u8!(None).unwrap())
             .bench_values(|(filename, content)| part2::run(filename, &content));
     }
+
+    #[divan::bench(name = "1_barycentric")]
+    // #[ignore = "expected to fail when benching part1 before implementing part2"]
+    fn barycentric(bencher: divan::Bencher) {
+        bencher
+            .with_inputs(|| read_input_u8!(None).unwrap())
+            .bench_values(|(filename, content)| part2_barycentric::run(filename, &content));
+    }
 }
