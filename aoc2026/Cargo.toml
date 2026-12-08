@@ -15,7 +15,7 @@ divan = "0.1.21" # unmaintained currently, switch to criterion
 # glam = "0.34.3"
 itertools = "0.15.0"
 # ndarray ndarray-linearalg
-# num = "0.4.3"
+num = "0.4.3"
 # owo-colors = "4.4.0"
 # pathfinding = "4.16.0"
 # petgraph

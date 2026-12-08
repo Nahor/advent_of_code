@@ -6,16 +6,15 @@ use bstr::BString;
 use crate::parse::parse;
 
 pub fn run(filename: Option<String>, content: &[u8]) -> Result<BString> {
-    let (password, range) = parse(filename, content)?;
-    process(password, range)
+    let (seed, range) = parse(filename, content)?;
+    process(seed, range)
 }
 
-pub fn process(password: BString, range: Range<usize>) -> Result<BString> {
-    let mut generated_pw = password;
+pub fn process(seed: BString, range: Range<usize>) -> Result<BString> {
+    let mut generated_pw = seed;
     for step in 0.. {
         let extent = BString::from(&generated_pw[step..(step + step + 1)]);
         generated_pw.extend(extent.iter().rev());
-        eprintln!("{generated_pw}");
         if generated_pw.len() > range.end {
             break;
         }

@@ -10,6 +10,7 @@ annotate-snippets = { workspace = true }
 anyhow = { workspace = true }
 bstr = { workspace = true }
 clap = { workspace = true }
+num = { workspace = true }
 winnow = { workspace = true }
 
 [dev-dependencies]
