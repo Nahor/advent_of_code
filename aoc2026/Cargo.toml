@@ -9,7 +9,7 @@ rust-version = "1.88"
 [workspace.dependencies]
 annotate-snippets = "0.12.18"
 anyhow = "1.0.105"
-#bstr = "1.14.0"
+bstr = "1.14.0"
 clap = { version = "4.6.10", features = ["derive"] }
 divan = "0.1.21" # unmaintained currently, switch to criterion
 # glam = "0.34.3"
