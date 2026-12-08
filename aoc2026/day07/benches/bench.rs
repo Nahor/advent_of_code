@@ -26,4 +26,21 @@ mod part2_bench {
             .with_inputs(|| read_input_u8!(None).unwrap())
             .bench_values(|(filename, content)| part2::run(filename, &content));
     }
+
+    #[divan::bench(name = "0b_base_no_parsing")]
+    fn base_no_parsing(bencher: divan::Bencher) {
+        bencher
+            .with_inputs(|| {
+                let (_, input) = read_input_u8!(None).unwrap();
+                parse::parse(None, &input).unwrap()
+            })
+            .bench_values(|lines| part2::process(lines));
+    }
+
+    #[divan::bench(name = "1_good_lp")]
+    fn good_lp(bencher: divan::Bencher) {
+        bencher
+            .with_inputs(|| read_input_u8!(None).unwrap())
+            .bench_values(|(filename, content)| part2_goodlp::run(filename, &content));
+    }
 }

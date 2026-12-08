@@ -9,6 +9,7 @@ common = { path = "../common" }
 annotate-snippets = { workspace = true }
 anyhow = { workspace = true }
 clap = { workspace = true }
+good_lp = { workspace = true }
 rustc-hash = { workspace = true }
 smartstring  = { workspace = true }
 winnow = { workspace = true }
