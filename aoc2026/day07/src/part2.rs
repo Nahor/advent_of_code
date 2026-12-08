@@ -7,6 +7,7 @@
 
 use anyhow::{Result, anyhow};
 use rustc_hash::{FxHashMap, FxHashSet};
+use smartstring::{Compact, SmartString};
 use z3::{
     Config, SatResult,
     ast::{Bool, Real},
@@ -20,7 +21,7 @@ pub fn run(filename: Option<String>, content: &[u8]) -> Result<String> {
     process(instructions)
 }
 
-pub fn process(instructions: FxHashMap<String, Vec<Instruction>>) -> Result<String> {
+pub fn process(instructions: FxHashMap<SmartString<Compact>, Vec<Instruction>>) -> Result<String> {
     let mut cfg = Config::new();
     cfg.set_proof_generation(false);
     with_z3_config(&cfg, || {
@@ -28,16 +29,16 @@ pub fn process(instructions: FxHashMap<String, Vec<Instruction>>) -> Result<Stri
         let solver = z3::Optimize::new();
 
         // Get all the names (not all names are keys)
-        let mut names = FxHashSet::from_iter(instructions.keys());
+        let mut names = FxHashSet::from_iter(instructions.keys().cloned());
         instructions.values().for_each(|list| {
             list.iter().for_each(|i| match i {
                 Instruction::At { .. } => (),
                 Instruction::From { other, .. } => {
-                    names.insert(other);
+                    names.insert(other.clone());
                 }
                 Instruction::Between { left, right } => {
-                    names.insert(left);
-                    names.insert(right);
+                    names.insert(left.clone());
+                    names.insert(right.clone());
                 }
             });
         });
@@ -52,10 +53,10 @@ pub fn process(instructions: FxHashMap<String, Vec<Instruction>>) -> Result<Stri
             .into_iter()
             .map(|name| {
                 (
-                    name,
+                    name.clone(),
                     (
-                        Real::new_const(format!("{name}_x")),
-                        Real::new_const(format!("{name}_y")),
+                        Real::new_const(format!("{}_x", &name)),
+                        Real::new_const(format!("{}_y", &name)),
                     ),
                 )
             })
@@ -106,7 +107,7 @@ pub fn process(instructions: FxHashMap<String, Vec<Instruction>>) -> Result<Stri
         // );
         // eprintln!("part1 {result:?}");
 
-        let (x_x, x_y) = vars.get(&String::from("X")).unwrap();
+        let (x_x, x_y) = vars.get("X").unwrap();
         let result = (
             model.eval(x_x, true).unwrap().approx_f64().round() as i64,
             model.eval(x_y, true).unwrap().approx_f64().round() as i64,

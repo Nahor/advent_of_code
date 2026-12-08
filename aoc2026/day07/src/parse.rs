@@ -1,6 +1,7 @@
 use annotate_snippets::{AnnotationKind, Level, Renderer, Snippet, renderer::DecorStyle};
 use anyhow::{Result, anyhow};
 use rustc_hash::FxHashMap;
+use smartstring::{Compact, SmartString};
 use winnow::{
     LocatingSlice,
     ascii::{alpha1, dec_int, line_ending},
@@ -18,7 +19,7 @@ type ParseResult<T> = ModalResult<T, ContextError>;
 pub fn parse(
     filename: Option<String>,
     content: &[u8],
-) -> Result<FxHashMap<String, Vec<Instruction>>> {
+) -> Result<FxHashMap<SmartString<Compact>, Vec<Instruction>>> {
     let input = LocatingSlice::new(winnow::BStr::new(content));
     let result = trace(
         "parser",
@@ -27,7 +28,7 @@ pub fn parse(
         // fail there is no more parsers)
         // Alternative: use `cut_err` to force any error in `parse_line` to abort parsing
         repeat(1.., terminated(parse_line, alt((line_ending, eof)))).fold(
-            || FxHashMap::<String, Vec<Instruction>>::default(),
+            || FxHashMap::<SmartString<Compact>, Vec<Instruction>>::default(),
             |mut map, (node, instruction)| {
                 map.entry(node).or_default().push(instruction);
                 map
@@ -54,7 +55,7 @@ pub fn parse(
     })
 }
 
-fn parse_line(input: &mut ParseInput) -> ParseResult<(String, Instruction)> {
+fn parse_line(input: &mut ParseInput) -> ParseResult<(SmartString<Compact>, Instruction)> {
     trace(
         "parse_line",
         separated_pair(
@@ -113,12 +114,8 @@ fn number(input: &mut ParseInput) -> ParseResult<i64> {
     .parse_next(input)
 }
 
-fn string(input: &mut ParseInput) -> ParseResult<String> {
-    trace(
-        "string",
-        alpha1.map(|s| String::from_utf8_lossy(s).to_string()),
-    )
-    .parse_next(input)
+fn string(input: &mut ParseInput) -> ParseResult<SmartString<Compact>> {
+    trace("string", alpha1.map(|s| String::from_utf8_lossy(s).into())).parse_next(input)
 }
 
 fn whitespace0(input: &mut ParseInput) -> ParseResult<()> {

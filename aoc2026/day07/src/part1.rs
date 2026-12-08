@@ -1,5 +1,6 @@
 use anyhow::Result;
 use rustc_hash::FxHashMap;
+use smartstring::{Compact, SmartString};
 
 use crate::{Instruction, parse::parse};
 
@@ -8,14 +9,16 @@ pub fn run(filename: Option<String>, content: &[u8]) -> Result<String> {
     process(instructions)
 }
 
-pub fn process(mut instructions: FxHashMap<String, Vec<Instruction>>) -> Result<String> {
+pub fn process(
+    mut instructions: FxHashMap<SmartString<Compact>, Vec<Instruction>>,
+) -> Result<String> {
     let result = process_node(&mut instructions, "SHOVEL".into());
     Ok(format!("{result:?}").to_string())
 }
 
 pub fn process_node(
-    instructions: &mut FxHashMap<String, Vec<Instruction>>,
-    node: String,
+    instructions: &mut FxHashMap<SmartString<Compact>, Vec<Instruction>>,
+    node: SmartString<Compact>,
 ) -> (i64, i64) {
     let node_instructions = instructions.get(&node).unwrap();
 
