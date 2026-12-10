@@ -32,20 +32,20 @@ input sample
         assert_eq!(run(None, input).unwrap(), expected);
     }
 
-    // Commented out, since this only applies to alternative implementations
-    // #[test]
-    // fn compare_base() {
-    //     // input sample matches
+    // // Commented out, since this only applies to alternative implementations
+    // #[rstest]
+    // #[ignore = "the puzzle input runs too slow"]
+    // #[case::puzzle_input(&puzzle_input())]
+    // #[case(&INPUT_SAMPLE[1..])]
+    // fn compare_base(#[case] input: &[u8]) {
     //     assert_eq!(
-    //         super::run(None, &INPUT_SAMPLE[1..]).unwrap(),
-    //         crate::part2::run(None, &INPUT_SAMPLE[1..]).unwrap()
+    //         super::run(None, input).unwrap(),
+    //         crate::part2::run(None, input).unwrap()
     //     );
+    // }
 
-    //     // personal sample matches
-    //     let (filename, input) = common::read_input_u8!(None).unwrap();
-    //     assert_eq!(
-    //         super::run(filename.clone(), &input).unwrap(),
-    //         crate::part2::run(filename, &input).unwrap()
-    //     );
+    // fn puzzle_input() -> Vec<u8> {
+    //     let (_, input) = common::read_input_u8!(None).unwrap();
+    //     input
     // }
 }
