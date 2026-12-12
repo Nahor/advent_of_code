@@ -548,7 +548,6 @@ dependencies = [
  "common",
  "divan",
  "rstest",
- "rustc-hash",
  "winnow",
 ]
 

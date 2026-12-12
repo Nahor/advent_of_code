@@ -23,62 +23,27 @@ pub fn process(instructions: Vec<Instruction>) -> Result<isize> {
 fn reverse_apply_list(accs: Vec<NRange>, instruction: &Instruction) -> Vec<NRange> {
     let result = accs
         .into_iter()
-        .flat_map(|acc| split_on_cond(acc, instruction).into_iter().flatten())
         .flat_map(|acc| reverse_apply(acc, instruction).into_iter().flatten())
         .collect::<BTreeSet<_>>();
     merge(result)
 }
 
-fn split_on_cond(acc: NRange, instruction: &Instruction) -> [Option<NRange>; 2] {
-    let r = match instruction.condition {
-        None => [Some(acc), None],
+fn split_on_cond(acc: NRange, condition: Condition) -> Option<NRange> {
+    match condition {
+        Condition::Less(n) if acc.last() < n => None, // all pass the condition => all must have been executed
+        Condition::Less(n) if acc.start() >= n => Some(acc), // all fail the condition => all could have been skipped
+        Condition::Less(n) => Some(NRange::from(n..=acc.last())), // partial match => some could have been skipped
 
-        Some(Condition::Less(n)) if acc.last() < n => [Some(acc), None], // all pass the condition
-        Some(Condition::Less(n)) if acc.start() < n =>
-        // partial match
-        {
-            [
-                Some(NRange::from(acc.start()..=(n - 1))),
-                Some(NRange::from(n..=acc.last())),
-            ]
-        }
-        Some(Condition::Less(_)) => [Some(acc), None], // all fail the condition
-
-        Some(Condition::Greater(n)) if acc.start() > n => [Some(acc), None], // all pass the condition
-        Some(Condition::Greater(n)) if acc.last() > n =>
-        // partial match (+1 because `end` is one past the last value)
-        {
-            [
-                Some(NRange::from(acc.start()..=n)),
-                Some(NRange::from((n + 1)..=acc.last())),
-            ]
-        }
-        Some(Condition::Greater(_)) => [Some(acc), None], // all fail the condition
-    };
-    // eprintln!("    {acc} => {r:?}");
-    r
+        Condition::Greater(n) if acc.start() > n => None, // all pass the condition => all must have been executed
+        Condition::Greater(n) if acc.last() <= n => Some(acc), // all fail the condition => all could have been skipped
+        Condition::Greater(n) => Some(NRange::from(acc.start()..=n)), // partial match => some could have been skipped
+    }
 }
 
-// - use range
-// - split range on the cond value
-// - (maybe) combine ranges when they touch or overlap
-
 fn reverse_apply(acc: NRange, instruction: &Instruction) -> [Option<NRange>; 2] {
-    // If resulting value fails the condition, it may have been from skipping the instruction
-    let may_skipped = match instruction.condition {
-        Some(Condition::Less(n)) => {
-            let b = acc.start() >= n;
-            debug_assert!(b || acc.last() < n);
-            b
-        }
-        Some(Condition::Greater(n)) => {
-            let b = acc.last() <= n;
-            debug_assert!(b || acc.start() > n);
-            b
-        }
-        None => false,
-    };
-    let skipped = may_skipped.then_some(acc);
+    let skipped = instruction
+        .condition
+        .and_then(|condition| split_on_cond(acc, condition));
 
     let old_val = match instruction.op {
         Operator::Add(n) => NRange::from((acc.start() - n)..=(acc.last() - n)),

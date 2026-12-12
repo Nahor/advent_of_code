@@ -8,29 +8,19 @@ pub fn run(filename: Option<String>, content: &[u8]) -> Result<isize> {
 }
 
 pub fn process(instructions: Vec<Instruction>) -> Result<isize> {
-    //let instructions = crate::optimize(instructions);
-    Ok(process_val(2026, &instructions))
-}
-
-pub fn process_val(val: isize, instructions: &[Instruction]) -> isize {
-    instructions.iter().fold(val, apply)
+    Ok(instructions.iter().fold(2026, apply))
 }
 
 pub fn apply(acc: isize, instruction: &Instruction) -> isize {
-    let execute = match instruction.condition {
-        Some(Condition::Less(n)) => acc < n,
-        Some(Condition::Greater(n)) => acc > n,
-        None => true,
-    };
+    let execute = instruction.condition.is_none_or(|cond| match cond {
+        Condition::Less(n) => acc < n,
+        Condition::Greater(n) => acc > n,
+    });
 
-    if execute {
-        let r = match instruction.op {
-            Operator::Add(n) => acc + n,
-            Operator::Sub(n) => n - acc,
-        };
-        r
-    } else {
-        acc
+    match execute.then_some(instruction.op) {
+        Some(Operator::Add(n)) => acc + n,
+        Some(Operator::Sub(n)) => n - acc,
+        None => acc,
     }
 }
 
