@@ -6,14 +6,14 @@ rust-version.workspace = true
 
 [dependencies]
 common = { path = "../common" }
-annotate-snippets = { workspace = true }
-anyhow = { workspace = true }
-clap = { workspace = true }
-winnow = { workspace = true }
+annotate-snippets.workspace=true
+anyhow.workspace=true
+clap.workspace=true
+winnow.workspace=true
 
 [dev-dependencies]
-divan = { workspace = true }
-rstest = { workspace = true }
+divan.workspace=true
+rstest.workspace=true
 
 [[bench]]
 name = "bench"
