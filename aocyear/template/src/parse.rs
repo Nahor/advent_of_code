@@ -9,11 +9,11 @@ use winnow::{
     token::take_while,
 };
 
-type ParseInput<'a> = LocatingSlice<&'a [u8]>;
+type ParseInput<'a> = LocatingSlice<&'a winnow::BStr>;
 type ParseResult<T> = ModalResult<T, ContextError>;
 
 pub fn parse(filename: Option<String>, content: &[u8]) -> Result<Vec<(u64, u64, u64, u64)>> {
-    let input = LocatingSlice::new(content);
+    let input = LocatingSlice::new(content.into());
     let result = trace(
         "parser",
         // `repeat_till(... eof)`, because if there is an error, `repeat` will just assume it was the end of

@@ -5,3 +5,7 @@ edition.workspace = true
 
 [dependencies]
 anyhow = { workspace = true }
+itertools = { workspace = true }
+rustc-hash = { workspace = true }
+thiserror = { workspace = true }
+winnow = { workspace = true }
