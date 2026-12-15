@@ -22,6 +22,9 @@ enum Command {
 
     /// Part 2 good_lp
     Part2GoodLp { file: Option<PathBuf> },
+
+    /// Part 2 gaussian
+    Part2Gaussian { file: Option<PathBuf> },
 }
 
 fn main() -> Result<()> {
@@ -39,6 +42,10 @@ fn main() -> Result<()> {
         Some(Command::Part2GoodLp { file }) => {
             let (filename, content) = read_input_u8!(file)?;
             println!("Result: {}", part2_goodlp::run(filename, &content)?)
+        }
+        Some(Command::Part2Gaussian { file }) => {
+            let (filename, content) = read_input_u8!(file)?;
+            println!("Result: {}", part2_gaussian::run(filename, &content)?)
         }
         None => {
             let (filename, content) = read_input_u8!(None)?;

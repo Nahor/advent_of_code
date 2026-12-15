@@ -294,6 +294,9 @@ name = "common"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "itertools 0.15.0",
+ "rustc-hash",
+ "thiserror 2.0.21",
  "winnow",
 ]
 

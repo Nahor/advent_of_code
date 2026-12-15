@@ -25,6 +25,6 @@ pathfinding = "4.17.0"
 rstest = "0.29.1"
 rustc-hash = "2.1.4"
 smartstring = "2.0.0"
-# thiserror = "2.0.21"
+thiserror = "2.0.21"
 winnow = { version = "1.0.5", features = ["simd"] }
 z3 = { version = "0.25.0", features = ["gh-release"] }

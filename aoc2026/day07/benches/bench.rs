@@ -20,7 +20,7 @@ mod part1_bench {
 mod part2_bench {
     use super::*;
 
-    #[divan::bench(name = "0a_base")]
+    #[divan::bench(name = "0a_base (z3)")]
     fn base(bencher: divan::Bencher) {
         bencher
             .with_inputs(|| read_input_u8!(None).unwrap())
@@ -42,5 +42,12 @@ mod part2_bench {
         bencher
             .with_inputs(|| read_input_u8!(None).unwrap())
             .bench_values(|(filename, content)| part2_goodlp::run(filename, &content));
+    }
+
+    #[divan::bench(name = "2_gaussian")]
+    fn gaussian(bencher: divan::Bencher) {
+        bencher
+            .with_inputs(|| read_input_u8!(None).unwrap())
+            .bench_values(|(filename, content)| part2_gaussian::run(filename, &content));
     }
 }
