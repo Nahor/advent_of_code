@@ -87,8 +87,8 @@ fn save_graph(
         writeln!(
             file,
             r#"    {name} [style=filled,fillcolor={color},pos="{},{}!"]"#,
-            val.val[0] / 250.0,
-            val.val[1] / 250.0
+            val.val[0] / 2000.0,
+            val.val[1] / 2000.0
         )
         .unwrap();
     }

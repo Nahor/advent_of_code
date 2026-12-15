@@ -9,8 +9,6 @@ use thiserror::Error;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum GaussianError {
-    #[error("underspecified, solution is not unique")]
-    Underspecified,
     #[error("inconsistent, conflicting constraints")]
     Inconsistent,
 }
@@ -31,9 +29,9 @@ pub enum SolveError {
 pub enum VarType {
     /// The variable uses a default value
     Free,
-    /// The variable depends on free variables. The returned value is based on the free variables being 0.
+    /// The variable depends on some free variables. The returned value is based on the value assigned to those free variables.
     Pivot,
-    /// The variable has a unique value. It is not dependent on any free variable.
+    /// The variable has a unique value. It is independent of any free variable.
     Unique,
 }
 
@@ -113,7 +111,9 @@ where
             self.matrix[i].resize(var_columns, 0.0);
         });
 
-        // Ok only for comparing to zero
+        // Ok only for comparing to zero and for our typical usage.
+        // One might want a better option? Or switch to `num::Rational64` instead
+        // of f64 (though it is much slower, a bench went from 5ms to 16)?
         const EPSILON_FOR_ZERO: f64 = f64::EPSILON * 100.0;
 
         let mut pivot_row = 0;
@@ -180,7 +180,7 @@ where
 
         let mut var = vec![
             VarValue {
-                val: [1000.0; N],
+                val: [0.0; N],
                 status: VarType::Free
             };
             self.vars.len()
@@ -221,122 +221,6 @@ where
             .collect();
         Ok(map)
     }
-
-    // pub fn solve2(mut self) -> Result<FxHashMap<T, [f64; N]>, SolveError> {
-    //     let rows = self.matrix.len();
-    //     let cols = self.vars.len();
-
-    //     if self.constants.len() != rows
-    //         || self.matrix.iter().any(|row| row.len() > cols)
-    //         || self.vars.values().any(|&index| index >= cols)
-    //     {
-    //         return Err(SolveError::DimensionMismatch);
-    //     }
-
-    //     // Missing trailing coefficients represent zero.
-    //     for row in &mut self.matrix {
-    //         row.resize(cols, 0.0);
-    //     }
-
-    //     if self
-    //         .matrix
-    //         .iter()
-    //         .flatten()
-    //         .chain(self.constants.iter().flatten())
-    //         .any(|x| !x.is_finite())
-    //     {
-    //         return Err(SolveError::NonFiniteValue);
-    //     }
-
-    //     let scale = self
-    //         .matrix
-    //         .iter()
-    //         .flatten()
-    //         .chain(self.constants.iter().flatten())
-    //         .fold(0.0_f64, |max, x| max.max(x.abs()));
-    //     let tol = f64::EPSILON * scale.max(1.0) * rows.max(cols).max(1) as f64 * 16.0;
-
-    //     let mut pivot_cols = Vec::new();
-    //     let mut pivot_row = 0;
-
-    //     // Gauss-Jordan elimination with partial pivoting.
-    //     for col in 0..cols {
-    //         if pivot_row == rows {
-    //             break;
-    //         }
-
-    //         let best_row = (pivot_row..rows).max_by(|&r1, &r2| {
-    //             self.matrix[r1][col]
-    //                 .abs()
-    //                 .total_cmp(&self.matrix[r2][col].abs())
-    //         });
-
-    //         let Some(best_row) = best_row else {
-    //             break;
-    //         };
-    //         if self.matrix[best_row][col].abs() <= tol {
-    //             continue;
-    //         }
-
-    //         self.matrix.swap(pivot_row, best_row);
-    //         self.constants.swap(pivot_row, best_row);
-
-    //         let pivot = self.matrix[pivot_row][col];
-    //         for j in col..cols {
-    //             self.matrix[pivot_row][j] /= pivot;
-    //         }
-    //         for k in 0..N {
-    //             self.constants[pivot_row][k] /= pivot;
-    //         }
-
-    //         for r in 0..rows {
-    //             if r == pivot_row {
-    //                 continue;
-    //             }
-
-    //             let factor = self.matrix[r][col];
-    //             if factor.abs() <= tol {
-    //                 self.matrix[r][col] = 0.0;
-    //                 continue;
-    //             }
-
-    //             for j in col..cols {
-    //                 self.matrix[r][j] -= factor * self.matrix[pivot_row][j];
-    //             }
-    //             for k in 0..N {
-    //                 self.constants[r][k] -= factor * self.constants[pivot_row][k];
-    //             }
-    //             self.matrix[r][col] = 0.0;
-    //         }
-
-    //         pivot_cols.push(col);
-    //         pivot_row += 1;
-    //     }
-
-    //     for r in 0..rows {
-    //         let zero_row = self.matrix[r].iter().all(|x| x.abs() <= tol);
-    //         let nonzero_rhs = self.constants[r].iter().any(|x| x.abs() > tol);
-    //         if zero_row && nonzero_rhs {
-    //             return Err(SolveError::Inconsistent);
-    //         }
-    //     }
-
-    //     if pivot_cols.len() < cols {
-    //         return Err(SolveError::Underdetermined);
-    //     }
-
-    //     let mut result = FxHashMap::default();
-    //     for (name, col) in self.vars {
-    //         let row = pivot_cols
-    //             .iter()
-    //             .position(|&pivot_col| pivot_col == col)
-    //             .expect("full rank implies every variable has a pivot");
-
-    //         result.insert(name, self.constants[row]);
-    //     }
-
-    //     Ok(result)
-    // }
 }
 
 impl<T, const N: usize> std::fmt::Display for Gaussian<T, N>
@@ -471,7 +355,10 @@ mod tests {
             .add_constraint([('x', 1.0), ('y', -1.0)], &[0.0])
             .add_constraint([('x', 2.0), ('z', -2.0)], &[0.0]);
 
-        assert_eq!(gaussian.solve().unwrap_err(), GaussianError::Underspecified);
+        let solution = gaussian.solve().unwrap();
+        let str = format!("{solution:?}").to_string();
+        let expected = "{'x': VarValue { val: [0.0], status: Pivot }, 'z': VarValue { val: [0.0], status: Free }, 'y': VarValue { val: [0.0], status: Pivot }}";
+        assert_eq!(str, expected);
     }
 
     #[test]
