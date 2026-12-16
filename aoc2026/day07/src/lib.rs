@@ -4,6 +4,7 @@ pub mod parse;
 pub mod part1;
 pub mod part2;
 pub mod part2_gaussian;
+pub mod part2_gaussian_map;
 pub mod part2_goodlp;
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]

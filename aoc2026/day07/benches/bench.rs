@@ -50,4 +50,11 @@ mod part2_bench {
             .with_inputs(|| read_input_u8!(None).unwrap())
             .bench_values(|(filename, content)| part2_gaussian::run(filename, &content));
     }
+
+    #[divan::bench(name = "3_gaussian_map")]
+    fn gaussian_map(bencher: divan::Bencher) {
+        bencher
+            .with_inputs(|| read_input_u8!(None).unwrap())
+            .bench_values(|(filename, content)| part2_gaussian_map::run(filename, &content));
+    }
 }
